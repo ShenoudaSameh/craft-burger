@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كرافت برجر | Craft Burger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F7F7F5',
+            surface: '#FFFFFF',
+            ink: '#0E0E0E',
+            muted: '#6B6B67',
+            line: '#E5E5E5',
+            accent: '#FF4D00',
+            'accent-dark': '#E04300',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --canvas: #F7F7F5;
+      --ink: #0E0E0E;
+      --accent: #FF4D00;
+      --ease-jitter: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--canvas);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--canvas);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Jitter.video-inspired subtle GridOverlay */
+    .grid-overlay {
+      background-image:
+        linear-gradient(to right, rgba(14, 14, 14, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 14, 14, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Page View Transitions */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 0.45s var(--ease-jitter), transform 0.45s var(--ease-jitter);
+    }
+    .page-view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ScrollAppearText effect */
+    .reveal-text {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .reveal-text > span {
+      display: inline-block;
+      transform: translateY(110%);
+      opacity: 0;
+      transition: transform 0.72s var(--ease-jitter), opacity 0.6s ease;
+    }
+    .reveal-text.in-view > span {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Scroll-reveal cards & blocks */
+    .reveal-block {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease-jitter), transform 0.7s var(--ease-jitter);
+    }
+    .reveal-block.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bento Card spring hover */
+    .bento-card {
+      transition: transform 0.4s var(--ease-jitter), box-shadow 0.4s var(--ease-jitter), border-color 0.3s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 24px 48px -28px rgba(14, 14, 14, 0.22);
+      border-color: #0E0E0E;
+    }
+    .bento-card:hover .bento-img {
+      transform: scale(1.07);
+    }
+    .bento-img {
+      transition: transform 0.65s var(--ease-jitter);
+    }
+
+    /* Kinetic Marquee */
+    @keyframes marquee-ltr {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-ltr 24s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Floating pills */
+    @keyframes float-y {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    @keyframes float-y-alt {
+      0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+      50% { transform: translateY(-8px) rotate(-1.5deg); }
+    }
+    .float-pill-1 { animation: float-y 4.8s var(--ease-jitter) infinite; }
+    .float-pill-2 { animation: float-y-alt 6s var(--ease-jitter) infinite; }
+
+    /* Tactile Button micro-interaction */
+    .btn-jitter {
+      transition: transform 0.25s var(--ease-jitter), background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-jitter:hover {
+      transform: translateY(-2px);
+    }
+    .btn-jitter:active {
+      transform: scale(0.96);
+    }
+    .btn-jitter .btn-arrow {
+      transition: transform 0.3s var(--ease-jitter);
+    }
+    .btn-jitter:hover .btn-arrow {
+      transform: translateX(-5px);
+    }
+
+    /* Nav active state */
+    .nav-link.active {
+      background-color: #0E0E0E;
+      color: #FFFFFF;
+    }
+
+    /* Slide-over cart drawer */
+    .cart-drawer {
+      transform: translateX(-100%);
+      transition: transform 0.42s var(--ease-jitter);
+    }
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Toast */
+    @keyframes toast-pop {
+      0% { opacity: 0; transform: translate(-50%, 18px) scale(0.92); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-show {
+      animation: toast-pop 0.35s var(--ease-jitter) forwards;
+    }
+
+    /* No scrollbar helper */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col grid-overlay">
+
+  <!-- ======================= STICKY NAVBAR ======================= -->
+  <header class="sticky top-0 z-40 bg-canvas/85 backdrop-blur-md border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+      <!-- Custom Brand Logo SVG -->
+      <a href="#home" data-route="home" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-ink flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+          <!-- Stylized Geometric Burger SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 14C6 9.58172 10.4772 6 16 6C21.5228 6 26 9.58172 26 14H6Z" fill="#FFFFFF"/>
+            <rect x="4" y="16" width="24" height="3.5" rx="1.75" fill="#FF4D00"/>
+            <path d="M6 21.5H26V22.5C26 24.433 24.433 26 22.5 26H9.5C7.567 26 6 24.433 6 22.5V21.5Z" fill="#FFFFFF"/>
+            <circle cx="12" cy="10.5" r="1" fill="#0E0E0E"/>
+            <circle cx="16.5" cy="9.2" r="1" fill="#0E0E0E"/>
+            <circle cx="20.5" cy="11" r="1" fill="#0E0E0E"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-black text-lg tracking-tight text-ink">كرافت برجر</div>
+          <div class="text-[11px] font-bold text-muted tracking-widest uppercase mt-0.5">Craft Burger</div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation (4 Clean Pages) -->
+      <nav class="hidden md:flex items-center gap-1 bg-surface border border-line p-1.5 rounded-full shadow-xs">
+        <a href="#home" data-route="home" class="nav-link px-5 py-2 rounded-full text-sm font-bold text-ink hover:bg-canvas transition-colors">الرئيسية</a>
+        <a href="#menu" data-route="menu" class="nav-link px-5 py-2 rounded-full text-sm font-bold text-ink hover:bg-canvas transition-colors">المنيو</a>
+        <a href="#order" data-route="order" class="nav-link px-5 py-2 rounded-full text-sm font-bold text-ink hover:bg-canvas transition-colors">الطلب والسلة</a>
+        <a href="#contact" data-route="contact" class="nav-link px-5 py-2 rounded-full text-sm font-bold text-ink hover:bg-canvas transition-colors">عنّا والتواصل</a>
+      </nav>
+
+      <!-- Cart Trigger & Mobile Toggle -->
+      <div class="flex items-center gap-2.5">
+        <button id="openCartBtn" class="btn-jitter relative flex items-center gap-2.5 bg-ink text-white px-4 py-2.5 rounded-full text-sm font-bold hover:bg-accent">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+          <span class="hidden sm:inline">السلة</span>
+          <span id="navCartCount" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-accent text-white text-xs font-black">0</span>
+        </button>
+
+        <button id="mobileMenuBtn" class="md:hidden w-10 h-10 rounded-full bg-surface border border-line flex items-center justify-center text-ink" aria-label="القائمة">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-line bg-surface px-4 py-3 space-y-1">
+      <a href="#home" data-route="home" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-bold">الرئيسية</a>
+      <a href="#menu" data-route="menu" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-bold">المنيو</a>
+      <a href="#order" data-route="order" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-bold">الطلب والسلة</a>
+      <a href="#contact" data-route="contact" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-bold">عنّا والتواصل</a>
+    </div>
+  </header>
+
+  <!-- ======================= MAIN CONTENT ======================= -->
+  <main class="flex-1">
+
+    <!-- ==================== PAGE 1: الرئيسية (HOME) ==================== -->
+    <section id="page-home" class="page-view active">
+      <!-- Hero Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 md:pt-16 md:pb-24">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+          <!-- Left/Right Copy -->
+          <div class="lg:col-span-7 space-y-7">
+            <div class="inline-flex items-center gap-2.5 bg-surface border border-line rounded-full px-4 py-2 text-xs font-extrabold text-ink shadow-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent animate-pulse"></span>
+              مفتوح الآن — توصيل سريع خلال ٣٠ دقيقة
+            </div>
+
+            <h1 class="text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.08] tracking-tight text-ink">
+              <span class="reveal-text"><span>برجر</span></span>
+              <span class="reveal-text"><span class="text-accent">حرفي</span></span><br />
+              <span class="reveal-text"><span>طازج،</span></span>
+              <span class="reveal-text"><span>سريع،</span></span>
+              <span class="reveal-text"><span>وبس.</span></span>
+            </h1>
+
+            <p class="text-lg sm:text-xl text-muted font-medium max-w-xl leading-relaxed reveal-block">
+              لحم بلدي طازج يُحضر يومياً بأسلوب السماش، خبز بريوش مخبوز خصيصاً، وصوصات كرافت المتوازنة.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3.5 pt-2 reveal-block">
+              <a href="#menu" data-route="menu" class="btn-jitter inline-flex items-center gap-2.5 bg-accent hover:bg-accent-dark text-white px-7 py-4 rounded-full font-extrabold text-base shadow-lg shadow-orange-500/20">
+                <span>تصفح المنيو الكامل</span>
+                <svg class="btn-arrow w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </a>
+              <a href="#order" data-route="order" class="btn-jitter inline-flex items-center gap-2 bg-surface hover:bg-ink hover:text-white border border-line text-ink px-7 py-4 rounded-full font-extrabold text-base">
+                إتمام الطلب
+              </a>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-4 pt-7 max-w-lg border-t border-line reveal-block">
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-ink">٣٠ د</div>
+                <div class="text-xs font-bold text-muted mt-0.5">متوسط التوصيل</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-ink">٤.٩★</div>
+                <div class="text-xs font-bold text-muted mt-0.5">تقييم العملاء</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-ink">١٠٠٪</div>
+                <div class="text-xs font-bold text-muted mt-0.5">لحم بلدي طازج</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Bento Showcase Visual -->
+          <div class="lg:col-span-5 relative">
+            <div class="bento-card relative bg-ink rounded-[2.25rem] p-6 sm:p-8 text-white overflow-hidden aspect-[4/4.35] flex flex-col justify-between shadow-2xl border border-ink">
+              <div class="flex items-center justify-between z-10">
+                <div class="flex items-center gap-2 bg-white/10 px-3.5 py-1.5 rounded-full backdrop-blur-sm">
+                  <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+                    <path d="M6 14C6 9.58 10.48 6 16 6C21.52 6 26 9.58 26 14H6Z" fill="#FFF"/>
+                    <rect x="4" y="16" width="24" height="3.5" rx="1.75" fill="#FF4D00"/>
+                    <path d="M6 21.5H26V22.5C26 24.43 24.43 26 22.5 26H9.5C7.57 26 6 24.43 6 22.5V21.5Z" fill="#FFF"/>
+                  </svg>
+                  <span class="text-xs font-extrabold">الأكثر طلباً</span>
+                </div>
+                <span class="text-accent font-black text-lg">١٤٥ ج.م</span>
+              </div>
+
+              <!-- Crisp Matching Smash Burger Visual -->
+              <div class="relative z-10 flex items-center justify-center my-auto">
+                <div class="w-52 h-52 sm:w-60 sm:h-60 rounded-full bg-white/5 flex items-center justify-center float-pill-1">
+                  <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=85"
+                       alt="كلاسيك سماش برجر"
+                       onerror="this.src='https://placehold.co/500x500/1a1a1a/ffffff?text=Smash+Burger'"
+                       class="bento-img w-48 h-48 sm:w-56 sm:h-56 object-cover rounded-full border-4 border-white/15 shadow-2xl" />
+                </div>
+              </div>
+
+              <div class="z-10 flex items-end justify-between gap-4">
+                <div>
+                  <h3 class="text-2xl font-black">كلاسيك سماش برجر</h3>
+                  <p class="text-sm text-white/65 font-medium">لحم سماش، شيدر، وصوص كرافت الخاص</p>
+                </div>
+                <button onclick="addToCart('b1')" class="btn-jitter shrink-0 w-12 h-12 rounded-full bg-accent hover:bg-white hover:text-ink text-white flex items-center justify-center font-black text-2xl" title="أضف للسلة">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Pill Badges -->
+            <div class="hidden sm:flex items-center gap-3 absolute -right-6 bottom-14 bg-surface border border-line rounded-2xl px-4 py-3 shadow-xl float-pill-2">
+              <div class="w-10 h-10 rounded-xl bg-orange-50 text-accent flex items-center justify-center font-black text-lg">🔥</div>
+              <div>
+                <div class="text-xs font-extrabold text-ink">ساخن وطازج دائماً</div>
+                <div class="text-[11px] font-bold text-muted">يُحضر عند الطلب</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kinetic Marquee Ribbon -->
+      <div class="bg-ink text-white py-4 overflow-hidden marquee-wrap border-y border-ink select-none">
+        <div class="marquee-track flex items-center gap-10 text-lg sm:text-xl font-black tracking-wide">
+          <span>سماش برجر طازج</span><span class="text-accent">✦</span>
+          <span>دبل ترافل برجر</span><span class="text-accent">✦</span>
+          <span>سبايسي كريسبي تشيكن</span><span class="text-accent">✦</span>
+          <span>بطاطس بالجبنة</span><span class="text-accent">✦</span>
+          <span>اطلب عبر واتساب فوراً</span><span class="text-accent">✦</span>
+          <span>سماش برجر طازج</span><span class="text-accent">✦</span>
+          <span>دبل ترافل برجر</span><span class="text-accent">✦</span>
+          <span>سبايسي كريسبي تشيكن</span><span class="text-accent">✦</span>
+          <span>بطاطس بالجبنة</span><span class="text-accent">✦</span>
+          <span>اطلب عبر واتساب فوراً</span><span class="text-accent">✦</span>
+        </div>
+      </div>
+
+      <!-- Bento Grid Showcase Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-block">
+          <div>
+            <span class="text-xs font-extrabold text-accent uppercase tracking-widest">مختارات كرافت</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-ink mt-1">أكثر الأصناف طلباً</h2>
+          </div>
+          <a href="#menu" data-route="menu" class="inline-flex items-center gap-2 font-extrabold text-sm text-ink border-b-2 border-ink pb-1 hover:text-accent hover:border-accent transition-colors w-fit">
+            عرض المنيو الكامل ←
+          </a>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-6">
+          <!-- Large Bento Feature -->
+          <div class="md:col-span-7 bento-card bg-surface border border-line rounded-[2rem] overflow-hidden flex flex-col reveal-block">
+            <div class="relative h-64 sm:h-72 overflow-hidden bg-canvas">
+              <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=900&q=85"
+                   alt="دبل ترافل برجر"
+                   onerror="this.src='https://placehold.co/800x500/e5e5e5/0e0e0e?text=Double+Truffle+Burger'"
+                   class="bento-img w-full h-full object-cover" />
+              <span class="absolute top-4 right-4 bg-ink text-white text-xs font-black px-3.5 py-1.5 rounded-full">جديد</span>
+            </div>
+            <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-black text-ink">دبل ترافل برجر</h3>
+                <p class="text-sm font-medium text-muted mt-1">شريحتين لحم سماش مع جبنة سويسري وصوص الترافل الكريمي.</p>
+              </div>
+              <button onclick="addToCart('b2')" class="btn-jitter shrink-0 bg-ink hover:bg-accent text-white px-6 py-3 rounded-full font-black text-sm">
+                + ١٧٥ ج.م
+              </button>
+            </div>
+          </div>
+
+          <!-- Side Bento Card -->
+          <div class="md:col-span-5 bento-card bg-ink text-white border border-ink rounded-[2rem] overflow-hidden flex flex-col reveal-block">
+            <div class="relative h-64 sm:h-72 overflow-hidden bg-neutral-900">
+              <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=85"
+                   alt="سبايسي كريسبي تشيكن"
+                   onerror="this.src='https://placehold.co/600x500/1a1a1a/ffffff?text=Crispy+Chicken'"
+                   class="bento-img w-full h-full object-cover" />
+            </div>
+            <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-black">سبايسي كريسبي تشيكن</h3>
+                <p class="text-sm font-medium text-white/65 mt-1">صدر دجاج مقرمش بتتبيلة حارة وكول سلو طازج.</p>
+              </div>
+              <button onclick="addToCart('c1')" class="btn-jitter w-full bg-accent hover:bg-white hover:text-ink text-white py-3.5 rounded-full font-black text-sm">
+                أضف للسلة — ١٣٥ ج.م
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Clean Steps -->
+      <div class="bg-surface border-y border-line py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-xl mb-12 reveal-block">
+            <span class="text-xs font-extrabold text-accent uppercase tracking-widest">بسرعة وبساطة</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-ink mt-1">اطلب وجبتك في ٣ خطوات</h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-8 rounded-3xl bg-canvas border border-line reveal-block">
+              <div class="w-12 h-12 rounded-2xl bg-ink text-white flex items-center justify-center font-black text-xl mb-6">01</div>
+              <h3 class="text-xl font-black text-ink mb-2">اختر من المنيو</h3>
+              <p class="text-sm font-medium text-muted leading-relaxed">تصفح البرجر والمقبلات والمشروبات وأضف ما تحبه للسلة بضغطة واحدة.</p>
+            </div>
+            <div class="p-8 rounded-3xl bg-canvas border border-line reveal-block">
+              <div class="w-12 h-12 rounded-2xl bg-accent text-white flex items-center justify-center font-black text-xl mb-6">02</div>
+              <h3 class="text-xl font-black text-ink mb-2">حدد منطقتك وعنوانك</h3>
+              <p class="text-sm font-medium text-muted leading-relaxed">تُحسب رسوم التوصيل تلقائياً حسب منطقتك مع إجمالي واضح قبل الإرسال.</p>
+            </div>
+            <div class="p-8 rounded-3xl bg-canvas border border-line reveal-block">
+              <div class="w-12 h-12 rounded-2xl bg-ink text-white flex items-center justify-center font-black text-xl mb-6">03</div>
+              <h3 class="text-xl font-black text-ink mb-2">أرسل عبر واتساب</h3>
+              <p class="text-sm font-medium text-muted leading-relaxed">فاتورة طلبك تصلنا مرتبة فوراً على الواتساب ونبدأ التحضير حالاً.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <div class="bg-ink text-white rounded-[2.5rem] p-8 sm:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 reveal-block">
+          <div class="space-y-3 max-w-xl">
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight">جاهز تجرب طعم <span class="text-accent">كرافت برجر؟</span></h2>
+            <p class="text-white/70 font-medium text-base sm:text-lg">اختر وجبتك الآن واستمتع بتوصيل سريع وطعم لا يُنسى.</p>
+          </div>
+          <a href="#menu" data-route="menu" class="btn-jitter shrink-0 bg-accent hover:bg-white hover:text-ink text-white px-8 py-4 rounded-full font-black text-base">
+            اطلب الآن
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: المنيو (MENU) ==================== -->
+    <section id="page-menu" class="page-view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <span class="text-xs font-extrabold text-accent uppercase tracking-widest">قائمة الطعام</span>
+            <h1 class="text-4xl sm:text-5xl font-black text-ink mt-1">المنيو الكامل</h1>
+            <p class="text-muted font-medium mt-2">جميع الأصناف تُحضر طازجة عند الطلب.</p>
+          </div>
+
+          <div class="relative w-full md:w-72">
+            <input id="menuSearch" type="text" placeholder="ابحث عن صنف..." class="w-full bg-surface border border-line rounded-full py-3 pr-11 pl-4 text-sm font-bold focus:outline-none focus:border-ink transition-colors" />
+            <svg class="w-4 h-4 text-muted absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8 no-scrollbar">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div id="menuEmpty" class="hidden text-center py-20 bg-surface border border-line rounded-3xl">
+          <div class="text-4xl mb-3">🍔</div>
+          <h3 class="text-xl font-black text-ink">لا توجد أصناف مطابقة</h3>
+          <p class="text-sm text-muted font-medium mt-1">جرّب البحث بكلمة أخرى أو اختيار قسم مختلف.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: الطلب والسلة (ORDER & CART) ==================== -->
+    <section id="page-order" class="page-view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div class="mb-10">
+          <span class="text-xs font-extrabold text-accent uppercase tracking-widest">إتمام الطلب</span>
+          <h1 class="text-4xl sm:text-5xl font-black text-ink mt-1">السلة وتفاصيل التوصيل</h1>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Cart Items -->
+          <div class="lg:col-span-7">
+            <div class="bg-surface border border-line rounded-3xl p-6">
+              <div class="flex items-center justify-between mb-6 pb-4 border-b border-line">
+                <h2 class="text-xl font-black text-ink">الطلبات المختارة</h2>
+                <button onclick="clearCart()" class="text-xs font-extrabold text-muted hover:text-accent transition-colors">تفريغ السلة</button>
+              </div>
+              <div id="orderCartList" class="space-y-4">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout Form -->
+          <div class="lg:col-span-5">
+            <div class="bg-ink text-white rounded-3xl p-6 sm:p-8 space-y-5">
+              <h2 class="text-xl font-black">بيانات العميل والتوصيل</h2>
+
+              <div class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-white/70 mb-1.5">الاسم الكامل *</label>
+                  <input id="custName" type="text" placeholder="مثال: أحمد محمد" class="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-accent" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-white/70 mb-1.5">رقم الهاتف *</label>
+                  <input id="custPhone" type="tel" placeholder="01xxxxxxxxx" class="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-accent" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-white/70 mb-1.5">منطقة التوصيل *</label>
+                  <select id="deliveryArea" onchange="renderOrderPage()" class="w-full bg-[#1a1a1a] border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-accent">
+                    <option value="20">سموحة / رشدي — ٢٠ ج.م</option>
+                    <option value="25">سيدي جابر / كليوباترا — ٢٥ ج.م</option>
+                    <option value="30">ميامي / سيدي بشر — ٣٠ ج.م</option>
+                    <option value="35">محطة الرمل / وسط البلد — ٣٥ ج.م</option>
+                    <option value="0">استلام من الفرع — مجاناً</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-white/70 mb-1.5">العنوان بالتفصيل *</label>
+                  <input id="custAddress" type="text" placeholder="الشارع، رقم العمارة، الدور، الشقة" class="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-accent" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-white/70 mb-1.5">ملاحظات إضافية (اختياري)</label>
+                  <textarea id="custNotes" rows="2" placeholder="بدون بصل، صوص زيادة..." class="w-full bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-accent resize-none"></textarea>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-white/15 space-y-2.5 text-sm font-bold">
+                <div class="flex justify-between text-white/70">
+                  <span>المجموع الفرعي</span>
+                  <span id="orderSubtotal">0 ج.م</span>
+                </div>
+                <div class="flex justify-between text-white/70">
+                  <span>رسوم التوصيل</span>
+                  <span id="orderDeliveryFee">20 ج.م</span>
+                </div>
+                <div class="flex justify-between text-lg font-black text-white pt-2 border-t border-white/15">
+                  <span>الإجمالي</span>
+                  <span id="orderTotal" class="text-accent">20 ج.م</span>
+                </div>
+              </div>
+
+              <button onclick="sendWhatsAppOrder()" class="btn-jitter w-full flex items-center justify-center gap-2.5 bg-accent hover:bg-white hover:text-ink text-white py-4 rounded-2xl font-black text-base">
+                <span>إرسال الطلب عبر واتساب</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: عنّا والتواصل (ABOUT & CONTACT) ==================== -->
+    <section id="page-contact" class="page-view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div class="max-w-2xl mb-12">
+          <span class="text-xs font-extrabold text-accent uppercase tracking-widest">عنّا والتواصل</span>
+          <h1 class="text-4xl sm:text-5xl font-black text-ink mt-1">قصة كرافت برجر</h1>
+          <p class="text-muted font-medium mt-3 leading-relaxed text-lg">
+            بدأنا بفكرة بسيطة وواضحة: برجر مصنوع بحرفية، مكونات طازجة كل صباح، وتجربة طلب سريعة وممتعة.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mb-10">
+          <div class="bg-surface border border-line rounded-3xl p-7">
+            <div class="w-12 h-12 rounded-2xl bg-canvas flex items-center justify-center text-xl mb-5">📞</div>
+            <h3 class="text-lg font-black text-ink">أرقام الطلبات</h3>
+            <p class="text-sm text-muted font-bold mt-2">01012345678</p>
+            <p class="text-sm text-muted font-bold mt-0.5">034567890</p>
+          </div>
+          <div class="bg-surface border border-line rounded-3xl p-7">
+            <div class="w-12 h-12 rounded-2xl bg-canvas flex items-center justify-center text-xl mb-5">📍</div>
+            <h3 class="text-lg font-black text-ink">العنوان</h3>
+            <p class="text-sm text-muted font-bold mt-2 leading-relaxed">سموحة، شارع فوزي معاذ، بجوار نادي سموحة، الإسكندرية</p>
+          </div>
+          <div class="bg-surface border border-line rounded-3xl p-7">
+            <div class="w-12 h-12 rounded-2xl bg-canvas flex items-center justify-center text-xl mb-5">🕐</div>
+            <h3 class="text-lg font-black text-ink">مواعيد العمل</h3>
+            <p class="text-sm text-muted font-bold mt-2">يومياً من ١٢ ظهراً حتى ٣ فجراً</p>
+            <p class="text-xs font-extrabold text-accent mt-1">● مفتوح الآن لاستقبال الطلبات</p>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+          <div class="bg-ink text-white rounded-3xl p-8 flex flex-col justify-between min-h-[280px]">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold">الفرع الرئيسي</span>
+              <h3 class="text-2xl font-black mt-4">سموحة — الإسكندرية</h3>
+              <p class="text-white/65 text-sm font-medium mt-2">يمكنك استلام طلبك مباشرة من الفرع بدون رسوم توصيل.</p>
+            </div>
+            <a href="https://maps.google.com/?q=Smouha+Alexandria" target="_blank" rel="noopener noreferrer" class="btn-jitter mt-8 inline-flex items-center gap-2 bg-accent hover:bg-white hover:text-ink text-white px-6 py-3.5 rounded-full font-black text-sm w-fit">
+              فتح الموقع على خرائط Google ↗
+            </a>
+          </div>
+
+          <form id="contactForm" class="bg-surface border border-line rounded-3xl p-8 space-y-4">
+            <h3 class="text-xl font-black text-ink mb-2">أرسل لنا رسالة سريعة</h3>
+            <input type="text" required placeholder="الاسم" class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-ink" />
+            <input type="tel" required placeholder="رقم الهاتف" class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-ink" />
+            <textarea rows="3" required placeholder="اكتب رسالتك أو استفسارك..." class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-ink resize-none"></textarea>
+            <button type="submit" class="btn-jitter w-full bg-ink hover:bg-accent text-white py-3.5 rounded-xl font-black text-sm">
+              إرسال الرسالة
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="bg-surface border-t border-line mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm font-bold text-muted">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 32 32" fill="none">
+            <path d="M6 14C6 9.58 10.48 6 16 6C21.52 6 26 9.58 26 14H6Z" fill="#FFF"/>
+            <rect x="4" y="16" width="24" height="3.5" rx="1.75" fill="#FF4D00"/>
+            <path d="M6 21.5H26V22.5C26 24.43 24.43 26 22.5 26H9.5C7.57 26 6 24.43 6 22.5V21.5Z" fill="#FFF"/>
+          </svg>
+        </div>
+        <span>© 2026 <span class="text-ink font-black">كرافت برجر</span> — جميع الحقوق محفوظة</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#home" data-route="home" class="hover:text-ink transition-colors">الرئيسية</a>
+        <a href="#menu" data-route="menu" class="hover:text-ink transition-colors">المنيو</a>
+        <a href="#order" data-route="order" class="hover:text-ink transition-colors">السلة</a>
+        <a href="#contact" data-route="contact" class="hover:text-ink transition-colors">التواصل</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================= CART DRAWER ======================= -->
+  <div id="cartOverlay" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300" onclick="closeCartDrawer()"></div>
+  <aside id="cartDrawer" class="cart-drawer fixed top-0 left-0 h-full w-full max-w-md bg-surface z-50 shadow-2xl flex flex-col">
+    <div class="p-6 border-b border-line flex items-center justify-between">
+      <h2 class="text-xl font-black text-ink">سلة الطلبات</h2>
+      <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-canvas hover:bg-ink hover:text-white flex items-center justify-center font-black transition-colors">✕</button>
+    </div>
+    <div id="drawerItems" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    <div class="p-6 border-t border-line bg-canvas space-y-4">
+      <div class="flex items-center justify-between font-black text-lg">
+        <span>المجموع الفرعي</span>
+        <span id="drawerSubtotal" class="text-accent">0 ج.م</span>
+      </div>
+      <button onclick="goToCheckout()" class="btn-jitter w-full bg-ink hover:bg-accent text-white py-4 rounded-2xl font-black text-base">
+        إتمام الطلب الآن
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-white px-5 py-3 rounded-full text-sm font-bold shadow-xl"></div>
+
+  <script>
+    // Verified High-Res Matching Food Photography
+    const MENU_ITEMS = [
+      {
+        id: 'b1',
+        name: 'كلاسيك سماش برجر',
+        category: 'برجر لحم',
+        price: 145,
+        desc: 'قطعتين لحم بلدي سماش، جبنة شيدر، بصل مكرمل، خيار مخلل وصوص كرافت في خبز بريوش.',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'b2',
+        name: 'دبل ترافل برجر',
+        category: 'برجر لحم',
+        price: 175,
+        desc: 'دبل لحم سماش مع جبنة سويسري ذائبة وصوص الترافل الكريمي الفاخر.',
+        image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'b3',
+        name: 'سموك باربيكيو برجر',
+        category: 'برجر لحم',
+        price: 165,
+        desc: 'لحم سماش مشوي، بيكون مدخن، شيدر وصوص باربيكيو مدخن.',
+        image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'c1',
+        name: 'سبايسي كريسبي تشيكن',
+        category: 'برجر دجاج',
+        price: 135,
+        desc: 'صدر دجاج مقرمش بتتبيلة حارة، كول سلو طازج ومايونيز كرافت.',
+        image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'c2',
+        name: 'بافلو رانش تشيكن',
+        category: 'برجر دجاج',
+        price: 145,
+        desc: 'دجاج مقرمش مغطى بصوص البافلو الحار مع صوص الرانش البارد.',
+        image: 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 's1',
+        name: 'بطاطس كرافت بالجبنة',
+        category: 'مقبلات',
+        price: 65,
+        desc: 'بطاطس ذهبية مقرمشة مغطاة بصوص جبنة شيدر دافئ وهالبينو.',
+        image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 's2',
+        name: 'حلقات بصل مقرمشة',
+        category: 'مقبلات',
+        price: 55,
+        desc: '٨ قطع حلقات بصل ذهبية مقرمشة تُقدم مع صوص الرانش.',
+        image: 'https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'd1',
+        name: 'ميلك شيك شوكولاتة',
+        category: 'مشروبات',
+        price: 55,
+        desc: 'ميلك شيك شوكولاتة بلجيكية غني ومثلج.',
+        image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=700&q=85'
+      },
+      {
+        id: 'd2',
+        name: 'كولا مثلجة',
+        category: 'مشروبات',
+        price: 25,
+        desc: 'مشروب كولا بارد ومنعش ٣٣٠ مل.',
+        image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=700&q=85'
+      }
+    ];
+
+    const CATEGORIES = ['الكل', 'برجر لحم', 'برجر دجاج', 'مقبلات', 'مشروبات'];
+    const STORE_PHONE = '201012345678';
+
+    let cart = JSON.parse(localStorage.getItem('craft_burger_cart') || '[]');
+    let activeCategory = 'الكل';
+
+    function saveCart() {
+      localStorage.setItem('craft_burger_cart', JSON.stringify(cart));
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('navCartCount').textContent = count;
+    }
+
+    // Router
+    const validRoutes = ['home', 'menu', 'order', 'contact'];
+    function navigateTo(route) {
+      if (!validRoutes.includes(route)) route = 'home';
+
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`page-${route}`);
+      if (target) {
+        void target.offsetWidth;
+        target.classList.add('active');
+      }
+
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.classList.toggle('active', a.dataset.route === route);
+      });
+
+      document.getElementById('mobileNav').classList.add('hidden');
+      if (window.location.hash !== `#${route}`) {
+        window.history.pushState(null, '', `#${route}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (route === 'menu') renderMenu();
+      if (route === 'order') renderOrderPage();
+      triggerReveals();
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-route]');
+      if (link) {
+        e.preventDefault();
+        navigateTo(link.dataset.route);
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      navigateTo(window.location.hash.replace('#', '') || 'home');
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('hidden');
+    });
+
+    // Scroll Reveal & ScrollAppearText
+    function triggerReveals() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('in-view'), idx * 55);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal-text, .reveal-block').forEach(el => {
+        observer.observe(el);
+      });
+    }
+
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-show');
+      void el.offsetWidth;
+      el.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // Cart Actions
+    function addToCart(id) {
+      const item = MENU_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: item.id, name: item.name, price: item.price, image: item.image, qty: 1 });
+      saveCart();
+      renderDrawer();
+      showToast(`تمت إضافة "${item.name}" للسلة`);
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderDrawer();
+      renderOrderPage();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      renderDrawer();
+      renderOrderPage();
+      showToast('تم تفريغ السلة');
+    }
+
+    function getSubtotal() {
+      return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    }
+
+    // Drawer Controls
+    const drawer = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('cartOverlay');
+
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      renderDrawer();
+      overlay.classList.remove('hidden');
+      setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+      drawer.classList.add('open');
+    });
+
+    function closeCartDrawer() {
+      drawer.classList.remove('open');
+      overlay.classList.add('opacity-0');
+      setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    function goToCheckout() {
+      closeCartDrawer();
+      navigateTo('order');
+    }
+
+    function renderDrawer() {
+      document.getElementById('drawerSubtotal').textContent = `${getSubtotal()} ج.م`;
+      const container = document.getElementById('drawerItems');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-muted"><div class="text-4xl mb-3">🛍️</div><p class="font-black text-ink">السلة فارغة</p><p class="text-xs mt-1">أضف أصنافك من المنيو</p></div>`;
+        return;
+      }
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-3 bg-canvas border border-line rounded-2xl p-3">
+          <img src="${item.image}" onerror="this.src='https://placehold.co/100x100/e5e5e5/0e0e0e?text=Item'" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="font-extrabold text-sm text-ink truncate">${item.name}</h4>
+            <div class="text-xs font-black text-accent mt-0.5">${item.price * item.qty} ج.م</div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface border border-line rounded-full p-1">
+            <button onclick="changeQty('${item.id}', 1)" class="w-7 h-7 rounded-full hover:bg-canvas font-black">+</button>
+            <span class="w-5 text-center text-xs font-black">${item.qty}</span>
+            <button onclick="changeQty('${item.id}', -1)" class="w-7 h-7 rounded-full hover:bg-canvas font-black">−</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Menu Page
+    function renderCategoryTabs() {
+      document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat => `
+        <button onclick="setCategory('${cat}')"
+          class="btn-jitter shrink-0 px-5 py-2.5 rounded-full text-sm font-extrabold border ${activeCategory === cat ? 'bg-ink text-white border-ink' : 'bg-surface text-ink border-line hover:border-ink'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderMenu();
+    }
+
+    function renderMenu() {
+      renderCategoryTabs();
+      const q = (document.getElementById('menuSearch').value || '').trim().toLowerCase();
+      const list = MENU_ITEMS.filter(i =>
+        (activeCategory === 'الكل' || i.category === activeCategory) &&
+        (!q || i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q))
+      );
+
+      const grid = document.getElementById('menuGrid');
+      const empty = document.getElementById('menuEmpty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(item => `
+        <div class="bento-card bg-surface border border-line rounded-3xl overflow-hidden flex flex-col">
+          <div class="relative h-56 bg-canvas overflow-hidden">
+            <img src="${item.image}" alt="${item.name}" loading="lazy"
+                 onerror="this.src='https://placehold.co/600x450/e5e5e5/0e0e0e?text=Craft+Burger'"
+                 class="bento-img w-full h-full object-cover" />
+            <span class="absolute top-3 right-3 bg-surface/95 text-ink text-xs font-extrabold px-3 py-1 rounded-full border border-line">${item.category}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg font-black text-ink">${item.name}</h3>
+                <span class="text-base font-black text-accent shrink-0">${item.price} ج.م</span>
+              </div>
+              <p class="text-xs font-medium text-muted mt-1.5 leading-relaxed">${item.desc}</p>
+            </div>
+            <button onclick="addToCart('${item.id}')" class="btn-jitter w-full py-3 rounded-2xl bg-canvas hover:bg-ink hover:text-white text-ink font-extrabold text-sm">
+              + أضف إلى السلة
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('menuSearch').addEventListener('input', renderMenu);
+
+    // Order Page
+    function renderOrderPage() {
+      const subtotal = getSubtotal();
+      const areaEl = document.getElementById('deliveryArea');
+      const fee = cart.length > 0 ? Number(areaEl.value || 0) : 0;
+
+      document.getElementById('orderSubtotal').textContent = `${subtotal} ج.م`;
+      document.getElementById('orderDeliveryFee').textContent = `${fee} ج.م`;
+      document.getElementById('orderTotal').textContent = `${subtotal + fee} ج.م`;
+
+      const list = document.getElementById('orderCartList');
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="text-center py-14"><div class="text-4xl mb-3">🍔</div><p class="font-black text-ink">سلتك فارغة حالياً</p><a href="#menu" data-route="menu" class="inline-block mt-4 bg-ink text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-accent transition-colors">تصفح المنيو</a></div>`;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-canvas border border-line">
+          <img src="${item.image}" onerror="this.src='https://placehold.co/100x100/e5e5e5/0e0e0e?text=Item'" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="font-black text-base text-ink truncate">${item.name}</h4>
+            <div class="text-sm font-extrabold text-muted">${item.price} ج.م / قطعة</div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <div class="flex items-center gap-2 bg-surface border border-line rounded-full p-1">
+              <button onclick="changeQty('${item.id}', 1)" class="w-8 h-8 rounded-full hover:bg-canvas font-black">+</button>
+              <span class="w-6 text-center text-sm font-black">${item.qty}</span>
+              <button onclick="changeQty('${item.id}', -1)" class="w-8 h-8 rounded-full hover:bg-canvas font-black">−</button>
+            </div>
+            <span class="text-sm font-black text-accent">${item.price * item.qty} ج.م</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendWhatsAppOrder() {
+      if (cart.length === 0) return showToast('أضف أصنافاً للسلة أولاً');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const notes = document.getElementById('custNotes').value.trim();
+      const areaEl = document.getElementById('deliveryArea');
+      const areaText = areaEl.options[areaEl.selectedIndex].text;
+      const fee = Number(areaEl.value || 0);
+      const subtotal = getSubtotal();
+
+      if (!name || !phone || !address) return showToast('يرجى إدخال الاسم ورقم الهاتف والعنوان');
+
+      const lines = cart.map(i => `• ${i.name} (×${i.qty}) — ${i.price * i.qty} ج.م`).join('\n');
+      const msg = `طلب جديد من *كرافت برجر* 🍔\n\n*الاسم:* ${name}\n*الهاتف:* ${phone}\n*المنطقة:* ${areaText}\n*العنوان:* ${address}\n${notes ? `*ملاحظات:* ${notes}\n` : ''}\n*الطلبات:*\n${lines}\n\n*المجموع:* ${subtotal} ج.م\n*التوصيل:* ${fee} ج.م\n*الإجمالي:* ${subtotal + fee} ج.م`;
+
+      window.open(`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+      showToast('تم فتح واتساب لإرسال الطلب');
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showToast('تم إرسال رسالتك بنجاح، سنتواصل معك قريباً');
+      e.target.reset();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      saveCart();
+      navigateTo(window.location.hash.replace('#', '') || 'home');
+      triggerReveals();
+    });
+  </script>
+</body>
+</html>
